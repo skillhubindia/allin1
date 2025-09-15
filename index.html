@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SkillHub India - Education & Training Hub</title>
+  <script src="https://cdn.jsdelivr.net/npm/react@18.2.0/umd/react.production.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/react-dom@18.2.0/umd/react-dom.production.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@babel/standalone@7.22.9/babel.min.js"></script>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body>
+  <div id="root"></div>
+  <script type="text/javascript">
+    var gk_isXlsx = false;
+    var gk_xlsxFileLookup = {};
+    var gk_fileData = {};
+    function filledCell(cell) {
+      return cell !== '' && cell != null;
+    }
+    function loadFileData(filename) {
+      if (gk_isXlsx && gk_xlsxFileLookup[filename]) {
+        try {
+          var workbook = XLSX.read(gk_fileData[filename], { type: 'base64' });
+          var firstSheetName = workbook.SheetNames[0];
+          var worksheet = workbook.Sheets[firstSheetName];
+          var jsonData = XLSX.utils.sheet_to_json(worksheet, { header: 1, blankrows: false, defval: '' });
+          var filteredData = jsonData.filter(row => row.some(filledCell));
+          var headerRowIndex = filteredData.findIndex((row, index) =>
+            row.filter(filledCell).length >= filteredData[index + 1]?.filter(filledCell).length
+          );
+          if (headerRowIndex === -1 || headerRowIndex > 25) {
+            headerRowIndex = 0;
+          }
+          var csv = XLSX.utils.aoa_to_sheet(filteredData.slice(headerRowIndex));
+          csv = XLSX.utils.sheet_to_csv(csv, { header: 1 });
+          return csv;
+        } catch (e) {
+          console.error(e);
+          return "";
+        }
+      }
+      return gk_fileData[filename] || "";
+    }
+  </script>
+  <script type="text/babel">
+    const { useEffect, useRef } = React;
+
+    const Card = ({ title, description, image, links }) => {
+      const cardRef = useRef(null);
+
+      useEffect(() => {
+        const card = cardRef.current;
+        const handleMouseMove = (e) => {
+          const rect = card.getBoundingClientRect();
+          const x = e.clientX - rect.left;
+          const y = e.clientY - rect.top;
+          const centerX = rect.width / 2;
+          const centerY = rect.height / 2;
+          const rotateX = (y - centerY) / 20;
+          const rotateY = (centerX - x) / 20;
+          card.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) scale(1.05)`;
+        };
+        const handleMouseLeave = () => {
+          card.style.transform = 'perspective(1000px) rotateX(0) rotateY(0) scale(1)';
+        };
+
+        card.addEventListener('mousemove', handleMouseMove);
+        card.addEventListener('mouseleave', handleMouseLeave);
+        return () => {
+          card.removeEventListener('mousemove', handleMouseMove);
+          card.removeEventListener('mouseleave', handleMouseLeave);
+        };
+      }, []);
+
+      return (
+        <div
+          ref={cardRef}
+          className="bg-white rounded-2xl shadow-2xl overflow-hidden transform transition-transform duration-300 hover:scale-105"
+        >
+          <img src={image} alt={title} className="w-full h-48 object-cover" />
+          <div className="p-6">
+            <h3 className="text-xl font-bold text-gray-800 mb-2">{title}</h3>
+            <p className="text-gray-600 mb-4">{description}</p>
+            <div className="flex flex-wrap gap-2">
+              {links.map((link, index) => (
+                <a
+                  key={index}
+                  href={link.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-block bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition-colors"
+                >
+                  {link.text}
+                </a>
+              ))}
+            </div>
+          </div>
+        </div>
+      );
+    };
+
+    const App = () => {
+      const cards = [
+        {
+          title: "JOB placement For ITI Students",
+          description: "ITI students have diverse job opportunities in both the public and private sectors after completing their training. Many government organizations, like the Indian Railways and defense forces, regularly recruit ITI graduates for technical and skilled roles. In the private sector, industries such as manufacturing, automobile, and construction hire ITI technicians for positions",
+          image: "JFI.png",
+          links: [
+            { text: "Link 1", url: "https://www.apprenticeshipindia.gov.in/" },
+            { text: "Link 2", url: "https://www.justjob.co.in/" },
+            { text: "Link 3", url: "https://www.itijobsindia.in/" },
+            { text: "Link 4", url: "https://www.freejobalert.com/search-jobs/iti-government-jobs/" },
+          ],
+        },
+        {
+          title: "Resume Generator",
+          description: "A resume generator simplifies the process of creating a professional resume by providing a structured template. It helps users organize their information, such as contact details, work experience, education, and skills, into a clear and polished document.This tool is particularly useful for students or those new to the job market who may not have experience with resume writing",
+          image: "RG.png",
+          links: [{ text: "Build Your Resume", url: "https://skillhubindia.github.io/resume-SHITI/" }],
+        },
+        {
+          title: "COPA Learning Management System",
+          description: " It centralizes educational resources like video tutorials, making them accessible to students anytime, anywhere. This system helps trainees track their progress, complete assignments, and prepare for exams. By providing a structured and interactive learning environment,COPA LMS enhances the practical and theoretical knowledge required for the course",
+          image: "copalms.png",
+          links: [{ text: "Start Learning", url: "https://skillhubindia.github.io/COPA-LMS-25/" }],
+        },
+        {
+          title: "Swami Hariharanand ITI",
+          description: "Swami Hariharanand ITI is a vocational training institute in Solapur, Maharashtra, run by the Swami Hariharanand Education Society. The institute's mission is to provide quality vocational education to economically disadvantaged sections of society to promote employment and self-reliance. It offers various courses, including Computer Operator & Programming Assistant (COPA), Diesel Mechanic Engine (DME), and Electrician. ",
+          image: "shiti.png",
+          links: [{ text: "Explore ITI", url: "https://www.shiti.in/" }],
+        },
+		{
+          title: "Important Contact Number",
+          description: "The Common App maintains multiple points of contact to communicate relevant information to the appropriate contact at member colleges.These contacts will receive various announcements and the newsletter from Common App.Please ensure that your contacts list and all associated information is up to date so that the correct people at your institution receive the information they need.",
+          image: "IC.png",
+          links: [{ text: "Coming soon", url: "" }],
+        },
+		{
+          title: "Social media platforms",
+          description: "Popular platforms include Facebook, YouTube, Instagram, WhatsApp, and LinkedIn, which allow for communication, networking, and multimedia sharing. These digital platforms facilitate the exchange of user-generated content like text, images, and videos in virtual networks.Social media refers to online platforms where users can share information and connect with virtual communities through text, video, photos, and other content ",
+          image: "SM.png",
+          links: [{ text: "Click here", url: "https://www.youtube.com/@shitisolapur" }],
+		  links: [{ text: "Click here", url: "https://www.instagram.com/shitisolapur/" }],
+        },
+		{
+          title: "ITI Result",
+          description: "The wait is over. Finally, The National Council of Vocational Training (NCVT) has released the NCVT ITI result 2025  on 04 September 2025. After the result are out, students who appeared in the CBT or Practical ITI Exam can easily check their results from the official NCVT MIS website or the SIDH portal using their Roll/PRN Number or Registration Number that is given on their ITI Admit Card.",
+          image: "ITIR.png",
+          links: [{ text: "Check Result", url: "https://itiresult.co.in/" }],
+        },
+		{
+          title: "Basic Electronic ",
+          description: "An ITI (Industrial Training Institute) program for basic electronics teaches fundamental concepts like electronic components (resistors, capacitors, semiconductors), circuit design, installation and maintenance, and troubleshooting using tools like multimeters and oscilloscopes. Students learn practical skills such as soldering, wiring, and diagnosing faults in circuits.",
+          image: "BE.png",
+          links: [{ text: "Click here", url: "https://share.google/WSPFHKxhPsABZfOHP" }],
+		  
+		 },
+        {
+          title: "ITI Books Available for Free Download",
+          description: "you can find many ITI books available for free download online. A primary source for these books is the official websites of government organizations like NIMI (National Instructional Media Institute) and the Skill India portal, which provides instructional materials for various trades. These digital books are often in PDF format and are based on the latest NCVT (National Council for Vocational Training) patterns and syllabi.",
+          image: "book.png",
+          links: [
+            { text: "Link 1", url: "https://www.dgt.gov.in" },
+            { text: "Link 2", url: "https://nimi.gov.in" },
+            { text: "Link 3", url: "https://bharatskills.gov.in/" },
+            { text: "Link 4", url: "https://ncvtonline.net/iti-book/" },
+          ],
+        },
+        {
+          title: "All type Writing Applications available here",
+          description: " offers a comprehensive collection of writing applications to suit all your needs.",
+          image: "application.png",
+          links: [
+            { text: "Application for leave", url: "https://www.jaincollege.ac.in/blogs/how-to-write-a-leave-application-for-schoolcollege-office" },
+            { text: "Return of original documents", url: "https://www.samplefilled.com/application-for-return-of-original-documents-from-college/" },
+            { text: "Admission cancel application", url: "https://www.marathisocial.com/admission-cancel-application-in-marathi/" },
+            { text: "Bonafide Certificate Application", url: "https://www.pmgov.com/2024/11/Bonafide-Certificate-Application-In-Marathi.html" },
+          ],
+        },
+      ];
+
+      return (
+        <div className="min-h-screen bg-gray-100">
+          <header className="bg-gradient-to-r from-blue-800 to-indigo-600 text-white text-center py-16">
+            <h1 className="text-4xl md:text-5xl font-bold mb-4">Welcome to All in One Solution</h1>
+            <p className="text-lg md:text-xl opacity-90">Swami Hariharanand ITI Solapur</p>
+          </header>
+          <div className="container mx-auto px-4 py-12">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
+              {cards.map((card, index) => (
+                <Card
+                  key={index}
+                  title={card.title}
+                  description={card.description}
+                  image={card.image}
+                  links={card.links}
+                />
+              ))}
+            </div>
+          </div>
+          <div className="text-center py-12">
+            <h2 className="text-3xl font-bold text-gray-800 mb-4">For Help Contact - 9970616285/8888472134</h2>
+            <p className="text-lg">
+              Technical Support : <a href="tel:+917020769615" className="text-blue-600 hover:underline">+91 7020769615</a>
+            </p>
+            <p className="text-lg">
+              📍 Location: Swami Hariharanand ITI, Opp. Orchid College, Tuljapur Road, Solapur, Maharashtra 413002
+            </p>
+          </div>
+          <footer className="bg-gray-800 text-white text-center py-6">
+            <p>Created by Pratik Lomate Sir (COPA) | Empowering Students Since 2025</p>
+          </footer>
+        </div>
+      );
+    };
+
+    ReactDOM.render(<App />, document.getElementById('root'));
+  </script>
+</body>
+</html>
